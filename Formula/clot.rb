@@ -1,7 +1,7 @@
 class Clot < Formula
-  desc "Sub-100ms local CI gate, anti-cheat linter, secret scanner, and merge queue"
-  homepage "https://github.com/henriquemeireles7/clot"
-  version "0.11.1"
+  desc "Sub-100ms local CI gate, open-source auto-fixer, anti-cheat linter, secret scanner, and merge queue"
+  homepage "https://henriquemeireles7.github.io/clot/"
+  version "0.12.0"
   license "Apache-2.0"
 
   livecheck do
@@ -10,21 +10,16 @@ class Clot < Formula
   end
 
   on_macos do
-    url "https://github.com/henriquemeireles7/clot/releases/download/v0.11.1/clot-macos-arm64.tar.gz"
-    sha256 "ebff4550c22355ef288820103494a3ae1959cbeb4539b434f6933ecb5dc96ef0"
+    url "https://github.com/henriquemeireles7/clot/releases/download/v0.12.0/clot-macos-arm64.tar.gz"
+    sha256 "d1e1efb63325e467db787da90fb87dfc640361b984158b9b5de8c7019965e110"
 
     depends_on arch: :arm64
   end
 
   on_linux do
-    on_arm do
-      url "https://github.com/henriquemeireles7/clot/releases/download/v0.11.1/clot-linux-arm64.tar.gz"
-      sha256 "d14f5a50b11d76306bf0b16db02a3cb7ad60ef724c7629a78d164f71722d68c4"
-    end
-
     on_intel do
-      url "https://github.com/henriquemeireles7/clot/releases/download/v0.11.1/clot-linux-x86_64.tar.gz"
-      sha256 "76edcc15b4bb4d2130569478c09024ef4513177e1d9d92f92cbaa0a7dc032821"
+      url "https://github.com/henriquemeireles7/clot/releases/download/v0.12.0/clot-linux-x86_64.tar.gz"
+      sha256 "e5eaddfee1f7bf7bad020041ed3abf3d347453f30793a2657316e2355f4813d8"
     end
   end
 
@@ -41,6 +36,7 @@ class Clot < Formula
 
       Check your repository setup without modifying files:
         clot doctor . --json
+        clot fix . --dry-run
     EOS
   end
 
@@ -54,9 +50,9 @@ class Clot < Formula
     tamper_output = shell_output("#{bin}/clot check #{testpath}/bad", 1)
     assert_match "guard/test-tamper", tamper_output
 
-    (testpath/"good").mkpath
-    (testpath/"good/demo.test.ts").write("test('demo', () => {})\n")
-    clean_output = shell_output("#{bin}/clot check #{testpath}/good")
+    fix_output = shell_output("#{bin}/clot fix #{testpath}/bad --apply")
+    assert_match "fixed", fix_output.downcase
+    clean_output = shell_output("#{bin}/clot check #{testpath}/bad")
     assert_match "PASS", clean_output
   end
 end
